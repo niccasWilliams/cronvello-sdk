@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.6 - 2026-12-17
 
 - A callback attempt cut off without a response (time limit, reset) can still have been booked.
   When the retry then gets HTTP 409, the run counts as delivered and the SDK logs one info line
