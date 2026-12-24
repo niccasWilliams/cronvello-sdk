@@ -34,9 +34,5 @@ jobs:
       - name: Build ESM, CJS, and declarations
         run: npm run build
 
-      - name: Smoke-test the CLI binary
-        run: |
-          ln -sf "$PWD/dist/cli.js" /tmp/cronvello
-          test "$(node /tmp/cronvello --version)" = "$(node -p "require('./package.json').version")"
-          node /tmp/cronvello --help > /dev/null
-          test -n "$(node /tmp/cronvello secret)"
+      - name: Check the packed package and CLI binary
+        run: npm run pack:check

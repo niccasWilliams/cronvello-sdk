@@ -93,7 +93,8 @@
     "test:watch": "vitest",
     "test:e2e": "CRONVELLO_E2E=1 vitest run test/e2e",
     "coverage": "vitest run --coverage",
-    "check": "npm run typecheck && npm run test && npm run build",
+    "check": "npm run typecheck && npm run test && npm run build && npm run pack:check",
+    "pack:check": "node scripts/pack-check.mjs",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
