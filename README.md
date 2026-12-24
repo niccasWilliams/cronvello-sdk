@@ -1,3 +1,7 @@
+<!-- readme-header:start (generated: the picture follows the repository description and package.json) -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.svg"><img src=".github/readme/header-light.svg" alt="@cronvello/sdk: Cron jobs in code, with a local scheduler and live dashboard. Version 0.12.6, dependencies 0 at runtime, licence MIT, language TypeScript." width="100%"></picture></p>
+<!-- readme-header:end -->
+
 # @cronvello/sdk
 
 [![npm](https://img.shields.io/npm/v/@cronvello/sdk)](https://www.npmjs.com/package/@cronvello/sdk)
