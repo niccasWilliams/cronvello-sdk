@@ -39,6 +39,9 @@ jobs:
       - name: Build ESM, CJS, and declarations
         run: npm run build
 
+      - name: Check the packed package and CLI binary
+        run: npm run pack:check
+
       - name: Verify package version matches the tag
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
