@@ -20,7 +20,8 @@ runner, Node 24, npm 11+, and the required `id-token: write` permission.
 
 1. Bump `package.json` using semantic versioning.
 2. Add the release notes to `CHANGELOG.md`.
-3. Run `npm run check` and `npm pack --dry-run`.
+3. Run `npm run check` (it also packs the build and runs the CLI from the tarball) and
+   `npm pack --dry-run` to review the file list.
 4. Commit and push the change.
 5. Tag the exact package version and push the tag:
 

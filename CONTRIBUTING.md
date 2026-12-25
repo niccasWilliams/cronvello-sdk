@@ -21,7 +21,7 @@ Before opening a pull request, run:
 npm run typecheck
 npm test
 npm run build
-npm pack --dry-run
+npm run pack:check
 ```
 
 For vulnerabilities, follow `SECURITY.md` instead of opening a public issue.

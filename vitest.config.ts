@@ -24,7 +24,7 @@ export default defineConfig({
         // test/dev/dashboard-ui.test.ts, which boots the page in a DOM, but that script runs
         // outside the module graph so v8 can't attribute the lines back to this file.
         "src/dev/dashboard-assets.ts",
-        // CLI command glue is integration-tested via the built binary (see test/cli + live verify).
+        // CLI command glue is integration-tested via the built binary (scripts/pack-check.mjs).
         "src/cli/index.ts",
       ],
       reporter: ["text", "html", "lcov"],
