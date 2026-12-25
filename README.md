@@ -1,5 +1,5 @@
 <!-- readme-header:start (generated: the picture follows the repository description and package.json) -->
-<p><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.svg"><img src=".github/readme/header-light.svg" alt="@cronvello/sdk: Cron jobs in code, with a local scheduler and live dashboard. Version 0.12.6, dependencies 0 at runtime, licence MIT, language TypeScript." width="100%"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.svg"><img src=".github/readme/header-light.svg" alt="@cronvello/sdk: Cron jobs in code, with a local scheduler and live dashboard. Version 0.12.7, dependencies 0 at runtime, licence MIT, language TypeScript." width="100%"></picture></p>
 <!-- readme-header:end -->
 
 # @cronvello/sdk
@@ -681,6 +681,13 @@ rather than returning an opaque 400. Everything else — errors, retries, envelo
 behaves exactly as the low-level client above.
 
 ---
+
+<!-- readme-security:start (generated: the address follows the security mailbox of the project) -->
+## Reporting a vulnerability
+
+Please report security issues privately to [security@cronvello.com](mailto:security@cronvello.com), not in a public issue.
+[SECURITY.md](SECURITY.md) says what a report should contain.
+<!-- readme-security:end -->
 
 ## License
 
