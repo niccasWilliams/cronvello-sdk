@@ -2,7 +2,7 @@
  * Framework-neutral dispatch core.
  *
  * Cronvello fires a due task by POSTing to the app's dispatch URL with
- *   Authorization: Bearer <dispatchSecret>
+ *   Authorization: Bearer <dispatchSecret, or its predecessor during a rotation window>
  *   body: { job: "<registry-key>", schedule: "<cron>", ...payload, _callback?: {...} }
  *
  * This module verifies the bearer, selects the job by key, runs its handler, and returns a
@@ -11,7 +11,7 @@
  */
 
 import type { CronvelloHooks, CronvelloJobConfig, CronvelloJobContext, CronvelloLogger, CronvelloRunSource, CronvelloRunInfo, CronvelloRunLease } from "./types.js";
-import { parseBearer, signHmacSha256, timingSafeEqual } from "./verify.js";
+import { matchDispatchSecret, parseBearer, signHmacSha256 } from "./verify.js";
 
 export interface ResolvedJob {
   key: string;
@@ -28,6 +28,8 @@ export interface DispatcherState {
    * handler then refuses every inbound request — it never falls back to running unauthenticated.
    */
   dispatchSecret: string | undefined;
+  previousDispatchSecret?: string | undefined;
+  previousDispatchSecretUntil?: string | Date | undefined;
   logger: CronvelloLogger | undefined;
   hooks?: CronvelloHooks | undefined;
   acquireRun?: ((info: CronvelloRunInfo) => CronvelloRunLease) | undefined;
@@ -134,7 +136,8 @@ export function createDispatcher(state: DispatcherState): Dispatcher {
       return resp(405, { ok: false, error: "Method not allowed" });
     }
 
-    // 1. Authenticate: bearer must equal the dispatch secret (constant-time).
+    // 1. Authenticate: bearer must equal the dispatch secret, or its predecessor while that one's
+    //    deadline is open (constant-time).
     //    No secret configured means this app has no hosted side. Refuse rather than run an
     //    unauthenticated handler — there is no token that could be correct.
     const secret = state.dispatchSecret;
@@ -143,7 +146,14 @@ export function createDispatcher(state: DispatcherState): Dispatcher {
       return resp(500, { ok: false, error: "Dispatch is not configured" });
     }
     const token = parseBearer(req.authorization);
-    if (!token || !timingSafeEqual(token, secret)) {
+    const matched = token
+      ? matchDispatchSecret(token, {
+          current: secret,
+          previous: state.previousDispatchSecret,
+          previousUntil: state.previousDispatchSecretUntil,
+        })
+      : null;
+    if (!matched) {
       log.warn?.("[cronvello] dispatch rejected: bad or missing bearer token");
       return resp(401, { ok: false, error: "Unauthorized" });
     }
@@ -190,7 +200,9 @@ export function createDispatcher(state: DispatcherState): Dispatcher {
 
     // 5a. Async path — acknowledge now, run in the background, post the result back.
     if (callback) {
-      const work = runAndReportCallback(job, ctx, callback, secret, log, invokeHandler)
+      // Signed with the secret Cronvello just sent: it verifies the callback with the value it
+      // holds for the task, which is still the predecessor until the next sync rotates it.
+      const work = runAndReportCallback(job, ctx, callback, matched, log, invokeHandler)
         .catch(error => { log.error?.("[cronvello] async run failed before callback completion", { error: describeError(error), job: key }); })
         .finally(release);
       if (req.waitUntil) req.waitUntil(work);

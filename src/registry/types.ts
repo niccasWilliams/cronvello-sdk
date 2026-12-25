@@ -137,6 +137,17 @@ export interface CronvelloAppConfig {
    * refuses every request rather than running unauthenticated.
    */
   dispatchSecret?: string;
+  /**
+   * The secret that `dispatchSecret` replaced. Accepted on inbound dispatches only until
+   * `previousDispatchSecretUntil`, so due jobs keep running while Cronvello still holds the old
+   * value. `sync()` always registers `dispatchSecret`, never this one.
+   */
+  previousDispatchSecret?: string;
+  /**
+   * End of the rotation window: a `Date`, or ISO 8601 with time and zone
+   * (`2027-01-02T12:00:00Z`). Missing, unreadable or past: the predecessor is refused.
+   */
+  previousDispatchSecretUntil?: string | Date;
   /** Path the dispatch handler is mounted at. Default "/cronvello/dispatch". */
   dispatchPath?: string;
   /** Cronvello API base URL. Default "https://api.cronvello.com". */

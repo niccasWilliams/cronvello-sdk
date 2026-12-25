@@ -1,7 +1,8 @@
 /**
  * Authentication helpers for the dispatch handler.
  *
- * Inbound (Cronvello → app): a bearer token equal to the configured `dispatchSecret`.
+ * Inbound (Cronvello → app): a bearer token equal to the configured `dispatchSecret`, or to its
+ * predecessor while a key rotation window is open.
  * We compare it in constant time to avoid leaking the secret through timing.
  *
  * Outbound (app → Cronvello, async_callback only): we sign the callback body with
@@ -31,6 +32,40 @@ export function timingSafeEqual(a: string, b: string): boolean {
     diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0);
   }
   return diff === 0;
+}
+
+// A deadline without a time zone would mean the machine's zone, and `new Date("1")` the year 2001.
+const ISO_WITH_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/;
+
+export interface DispatchSecrets {
+  current: string | undefined;
+  previous?: string | undefined;
+  /** ISO 8601 with time and zone, or a Date. */
+  previousUntil?: string | Date | undefined;
+}
+
+/**
+ * The accepted secret that `token` equals, or null.
+ *
+ * Same rules as `openSecretWindow` in `@cronvello/amp-sdk/secret-window`, rebuilt here because
+ * this SDK has no runtime dependencies and runs on edge runtimes: the predecessor needs a readable
+ * deadline in the future, and without a current secret nothing is accepted. `now` is read on every
+ * call, so the window closes in a running process. Every valid value is compared, with no early
+ * exit on the first hit.
+ */
+export function matchDispatchSecret(token: string, secrets: DispatchSecrets, now: number = Date.now()): string | null {
+  const { current } = secrets;
+  if (!current?.trim()) return null;
+  let match = timingSafeEqual(token, current) ? current : null;
+  const previous = secrets.previous?.trim();
+  if (previous && isOpen(secrets.previousUntil, now) && timingSafeEqual(token, previous)) match ??= previous;
+  return match;
+}
+
+function isOpen(until: string | Date | undefined, now: number): boolean {
+  const text = typeof until === "string" ? until.trim() : "";
+  const end = until instanceof Date ? until.getTime() : ISO_WITH_ZONE.test(text) ? Date.parse(text) : NaN;
+  return Number.isFinite(end) && end > now;
 }
 
 /**

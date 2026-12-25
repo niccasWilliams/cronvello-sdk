@@ -488,6 +488,28 @@ node -e "console.log(require('@cronvello/sdk').generateDispatchSecret())"
 Store it as `CRONVELLO_DISPATCH_SECRET` in both your app env and nowhere else — `sync()` registers
 it with Cronvello as the task's bearer token (encrypted at rest; never returned on read).
 
+### Rotating the dispatch secret
+
+Cronvello keeps sending the old secret until a sync writes the new one. Deploy both, with an end
+date for the old one, then sync with `rotateSecret`:
+
+```ts
+defineCronvello({
+  appName: "my-app",
+  dispatchSecret: process.env.CRONVELLO_DISPATCH_SECRET,
+  previousDispatchSecret: process.env.CRONVELLO_DISPATCH_SECRET_PREVIOUS,
+  previousDispatchSecretUntil: process.env.CRONVELLO_DISPATCH_SECRET_PREVIOUS_UNTIL, // 2027-01-02T12:00:00Z
+  // …appUrl, apiKey, jobs
+});
+
+await cronvello.sync({ rotateSecret: true });
+```
+
+`defineCronvello.fromEnv` reads both variables itself. The old secret is accepted only while the
+deadline is readable (ISO 8601 with time and zone, or a `Date`) and in the future, and never
+without a current `dispatchSecret`. An `async_callback` run is signed with the secret its dispatch
+carried, so a run still in flight when the sync rotates the task cannot confirm its result.
+
 An app defined without a `dispatchSecret` has no HTTP entry point to protect, so `expressHandler()`
 and `nextHandler()` refuse to be mounted at all, and a dispatch that somehow reaches `handle()` is
 rejected. There is no configuration in which an unauthenticated request runs a job.

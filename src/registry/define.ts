@@ -144,6 +144,8 @@ export function defineCronvello(config: CronvelloAppConfig): CronvelloApp {
   const dispatcher = createDispatcher({
     jobs,
     dispatchSecret: config.dispatchSecret,
+    previousDispatchSecret: config.previousDispatchSecret,
+    previousDispatchSecretUntil: config.previousDispatchSecretUntil,
     logger: config.logger,
     ...(config.hooks ? { hooks: config.hooks } : {}),
     ...(config.acquireRun ? { acquireRun: config.acquireRun } : {}),
@@ -301,7 +303,8 @@ export namespace defineCronvello {
   /**
    * Build an app from environment variables, so you don't repeat the same reads in every service.
    * Reads `CRONVELLO_API_KEY`, `CRONVELLO_DISPATCH_SECRET`, `CRONVELLO_APP_URL` (or `PUBLIC_URL`),
-   * and optionally `CRONVELLO_API_URL` (base URL). Anything passed explicitly overrides the env.
+   * and optionally `CRONVELLO_API_URL` (base URL), `CRONVELLO_DISPATCH_SECRET_PREVIOUS` and
+   * `CRONVELLO_DISPATCH_SECRET_PREVIOUS_UNTIL` (rotation window). Anything passed explicitly overrides the env.
    *
    *   export const cronvello = defineCronvello.fromEnv({ appName: "my-app", jobs: { … } });
    */
@@ -313,6 +316,9 @@ export namespace defineCronvello {
     const dispatchSecret = config.dispatchSecret ?? env["CRONVELLO_DISPATCH_SECRET"];
     const appUrl = config.appUrl ?? env["CRONVELLO_APP_URL"] ?? env["PUBLIC_URL"];
     const baseUrl = config.baseUrl ?? env["CRONVELLO_API_URL"];
+    const previousDispatchSecret = config.previousDispatchSecret ?? env["CRONVELLO_DISPATCH_SECRET_PREVIOUS"];
+    const previousDispatchSecretUntil =
+      config.previousDispatchSecretUntil ?? env["CRONVELLO_DISPATCH_SECRET_PREVIOUS_UNTIL"];
 
     // fromEnv exists to wire up the hosted side, so it still fails fast on a half-configured
     // deploy rather than waiting for the first sync. Local-only apps skip it and call
@@ -335,6 +341,8 @@ export namespace defineCronvello {
       dispatchSecret: dispatchSecret!,
       appUrl: appUrl!,
       ...(baseUrl ? { baseUrl } : {}),
+      ...(previousDispatchSecret ? { previousDispatchSecret } : {}),
+      ...(previousDispatchSecretUntil ? { previousDispatchSecretUntil } : {}),
     });
   }
 }

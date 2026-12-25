@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.7 - 2026-12-25
+
+- Rotating the dispatch secret no longer drops due jobs. The handler can also accept the replaced
+  secret for a limited time: `previousDispatchSecret` with `previousDispatchSecretUntil`, read by
+  `fromEnv` from `CRONVELLO_DISPATCH_SECRET_PREVIOUS` and
+  `CRONVELLO_DISPATCH_SECRET_PREVIOUS_UNTIL`. A predecessor without a readable deadline in the
+  future is refused. An async callback is signed with the secret the dispatch carried. Without the
+  new settings nothing changes.
+
 ## 0.12.6 - 2026-12-17
 
 - A callback attempt cut off without a response (time limit, reset) can still have been booked.
